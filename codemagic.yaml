@@ -1,0 +1,15 @@
+workflows:
+  android-workflow:
+    name: Android Debug Build
+    max_build_duration: 60
+    environment:
+      java: 17
+    scripts:
+      - name: Build Debug APK
+        script: |
+          wget https://services.gradle.org/distributions/gradle-8.9-bin.zip -q
+          unzip -q gradle-8.9-bin.zip
+          export PATH=$PWD/gradle-8.9/bin:$PATH
+          gradle :app:assembleDebug --stacktrace 2>&1 | tee build.log; echo "---ERROR SUMMARY---"; grep -A 10 -i "What went wrong\|FAILED\|Caused by:\|error:" build.log | head -n 100
+    artifacts:
+      - app/build/outputs/**/*.apk
